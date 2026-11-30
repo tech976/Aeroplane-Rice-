@@ -12,7 +12,11 @@
     The banner preloads below use the same address, so the browser reuses them instead of fetching twice.
   endcomment
   assign asset_base = script | split: 'aeroplane.js' | first
-  assign asset_version = script | split: '?v=' | last
+  comment
+    Fixed, so uploading aeroplane.js does not give every image a new address (Shopify's image server
+    can answer 502 for a while when that happens). A replaced image therefore needs a new file name.
+  endcomment
+  assign asset_version = '135699438588329057371795780681'
 -%}
 <html lang="en-IN">
 <head>
@@ -33,8 +37,8 @@
 {{ 'fonts-montserrat.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'fonts-manrope.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {%- if template.name == 'index' %}
-<link rel="preload" as="image" media="(min-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-wide-v3-s.webp?v={{ asset_version }} 1280w, {{ asset_base }}img-banner-wide-v3.webp?v={{ asset_version }} 1930w" imagesizes="100vw" fetchpriority="high">
-<link rel="preload" as="image" media="(max-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-9x16-v5-s.webp?v={{ asset_version }} 640w, {{ asset_base }}img-banner-9x16-v5.webp?v={{ asset_version }} 941w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(min-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-16x9-s.webp?v={{ asset_version }} 1280w, {{ asset_base }}img-banner-16x9.webp?v={{ asset_version }} 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(max-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-9x16-v3-s.webp?v={{ asset_version }} 640w, {{ asset_base }}img-banner-9x16-v3.webp?v={{ asset_version }} 941w" imagesizes="100vw" fetchpriority="high">
 {%- endif %}
 {{ 'aeroplane.css' | asset_url | stylesheet_tag }}
 {{ content_for_header }}
@@ -70,7 +74,7 @@
 <script>
   window.__AEROPLANE__ = {
     assetBase: {{ script | split: 'aeroplane.js' | first | json }},
-    version: {{ script | split: '?v=' | last | json }},
+    version: {{ asset_version | json }},
     filesBase: {{ settings.documents_url | default: 'https://aeroplane-rice.vercel.app' | json }},
     variants: {
       {%- for item in collections.all.products -%}
