@@ -9,8 +9,8 @@ export const policyPages: Page[] = [
     nav: 'Privacy policy',
     title: 'Privacy policy.',
     lede: 'How Aeroplane Basmati Rice uses and protects any information you give us when you use this website.',
-    seoTitle: 'Privacy Policy | Aeroplane Basmati Rice',
-    seoDescription: 'How Aeroplane Basmati Rice collects, uses and protects your personal information, how we use cookies, and how to control your data.',
+    seoTitle: 'Privacy Policy | Aeroplane Rice',
+    seoDescription: 'Read the Aeroplane Rice privacy policy to see how we collect, use and protect your information.',
     blocks: [
       { t: 'p', text: 'This privacy policy sets out how we use and protect any information that you give shop.aeroplanerice.com / www.aeroplanerice.com when you use this website.' },
       { t: 'p', text: 'Aeroplane Basmati Rice is committed to ensuring that your privacy is protected. Should we ask you to provide certain information by which you can be identified when using this website, then you can be assured that it will only be used in accordance with this privacy statement.' },
@@ -51,8 +51,8 @@ export const policyPages: Page[] = [
     nav: 'Shipping policy',
     title: 'Shipping and delivery.',
     lede: 'Within India only. Free delivery on every product.',
-    seoTitle: 'Shipping & Delivery Policy | Aeroplane Basmati Rice',
-    seoDescription: 'Aeroplane Basmati Rice delivers free across India. Orders are dispatched the next working day and most arrive within a week.',
+    seoTitle: 'Shipping Policy | Aeroplane Rice',
+    seoDescription: 'Read the Aeroplane Rice shipping policy for delivery timelines, charges and coverage.',
     blocks: [
       { t: 'p', text: 'Aeroplane Basmati Rice is committed to delivering your order with good quality packaging within the given time frame. We ship as early as possible. To ensure that your order reaches you in good condition, in the shortest span of time, we ship through reputed courier agencies.' },
       { t: 'h', text: 'How the delivery charge is calculated for multiple units?' },
@@ -68,8 +68,8 @@ export const policyPages: Page[] = [
     nav: 'Cancellations and returns',
     title: 'Cancellation, return, replacement and refund.',
     lede: 'Aeroplane Basmati Rice believes in & we can to help its customers as far as possible and has therefore a liberal policy for Cancellation, Return, Replacement, and Refund.',
-    seoTitle: 'Cancellation, Returns & Refund Policy | Aeroplane Basmati Rice',
-    seoDescription: 'How to cancel an Aeroplane Basmati Rice order, when products can be replaced or returned, and how refunds are made.',
+    seoTitle: 'Cancellations & Returns | Aeroplane Rice',
+    seoDescription: 'Read the Aeroplane Rice policy on order cancellations, returns and refunds.',
     blocks: [
       { t: 'h', text: 'Cancellation' },
       { t: 'list', items: [
@@ -104,8 +104,8 @@ export const policyPages: Page[] = [
     nav: 'Terms and conditions',
     title: 'Terms and conditions.',
     lede: 'The terms on which Aeroplane Basmati Rice, a brand of Amir Chand Jagdish Kumar (Exports) Limited, provides this website.',
-    seoTitle: 'Terms & Conditions | Aeroplane Basmati Rice',
-    seoDescription: 'The terms and conditions of use for the Aeroplane Basmati Rice website, a brand of Amir Chand Jagdish Kumar (Exports) Limited.',
+    seoTitle: 'Terms & Conditions | Aeroplane Rice',
+    seoDescription: 'Read the terms and conditions for using the Aeroplane Rice website and placing orders.',
     blocks: [
       { t: 'p', text: 'The Website Owner, including subsidiaries and affiliates (“www.aeroplanerice.com / shop.aeroplanerice.com” or “Aeroplane Basmati Rice” or “we” or “us” or “our”) provides the information contained on the website or any of the pages comprising the website (“website”) to visitors (“visitors”) (cumulatively referred to as “you” or “your” hereinafter) subject to the terms and conditions set out in these website terms and conditions, the privacy policy and any other relevant terms and conditions, policies and notices which may be applicable to a specific section or module of the website.' },
       { t: 'h', text: 'Terms & Conditions' },

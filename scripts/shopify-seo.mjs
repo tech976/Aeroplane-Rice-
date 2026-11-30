@@ -104,12 +104,12 @@ for (const product of products) {
   const path = `/products/${product.id}`;
   const url = abs(path);
   const name = `Aeroplane ${fullName(product)}`;
-  const { title, description } = productSeo(product, info);
+  const { title, description, summary } = productSeo(product, info);
   // prices, stock and pictures are Shopify's own, read as the page is served
   const offer = `{"@type":"Offer","price":{{ v.price | divided_by: 100.0 | json }},"priceCurrency":{{ cart.currency.iso_code | json }},"url":{{ v.url | prepend: request.origin | json }},"itemCondition":"https://schema.org/NewCondition","availability":"https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}","seller":{"@id":${json(ORG_ID)}},"shippingDetails":{{ seo_shipping }}}`;
   const sku = `{%- if v.sku != blank -%}{{ v.sku | json }}{%- else -%}{{ product.handle | append: '-' | append: v.title | handleize | json }}{%- endif -%}`;
   const images = `[{%- for image in product.images limit: 8 -%}"https:{{ image | image_url: width: 1200 }}"{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]`;
-  const common = `"description":${json(info.paragraphs[0] ?? description)},"image":${images},"brand":{"@type":"Brand","name":"Aeroplane"},"category":${json(product.category)},"countryOfOrigin":"IN","manufacturer":{"@id":${json(ORG_ID)}}`;
+  const common = `"description":${json(info.paragraphs[0] ?? summary)},"image":${images},"brand":{"@type":"Brand","name":"Aeroplane"},"category":${json(product.category)},"countryOfOrigin":"IN","manufacturer":{"@id":${json(ORG_ID)}}`;
   const item = `{%- if product.variants.size > 1 -%}`
     + `{"@type":"ProductGroup","@id":${json(url + '#product')},"name":${json(name)},"url":${json(url)},"productGroupID":${json(product.id)},"variesBy":"https://schema.org/size",${common},"hasVariant":[`
     + `{%- for v in product.variants -%}{"@type":"Product","name":{{ ${lit(name + ', ')} | append: v.title | json }},"sku":${sku},"size":{{ v.title | json }},"image":{{ v.image | default: product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }},"offers":${offer}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}`

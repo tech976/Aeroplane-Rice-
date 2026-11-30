@@ -101,9 +101,8 @@ export const pages: Page[] = [
     nav: 'Leadership',
     title: 'The family that signs off every lot.',
     lede: 'Two generations of the Suri family run the company, between them more than seventy years in rice.',
-    seoTitle: 'Leadership | Aeroplane Basmati Rice',
-    seoDescription:
-      'The leadership of Amir Chand Jagdish Kumar (Exports) Ltd — Jagdish Kumar Suri, Chairman and Managing Director, and Rahul Suri, Whole Time Director.',
+    seoTitle: 'Leadership Team | Aeroplane Rice',
+    seoDescription: 'Meet the leadership team behind Aeroplane Rice and learn who guides our company.',
     blocks: [
       {
         t: 'cards',
@@ -198,9 +197,8 @@ export const pages: Page[] = [
     title: 'Checked, and on the record.',
     lede:
       'Milled rice is only as good as the paddy you buy. Everything after that is proving it.',
-    seoTitle: 'Awards and certifications | Aeroplane Basmati Rice',
-    seoDescription:
-      'ISO 22000:2018, HACCP and Super Star Export House status, plus the awards held by Amir Chand Jagdish Kumar (Exports) Ltd.',
+    seoTitle: 'Certifications & Quality Standards | Aeroplane Rice',
+    seoDescription: 'See the certifications and quality standards that back Aeroplane Rice products.',
     blocks: [
       { t: 'h', text: 'Accreditations' },
       {
@@ -244,9 +242,8 @@ export const pages: Page[] = [
     title: 'Investor relations.',
     lede:
       'Amir Chand Jagdish Kumar (Exports) Ltd is listed on the NSE and BSE. Every filing, result and policy is published here.',
-    seoTitle: 'Investors | Aeroplane Basmati Rice',
-    seoDescription:
-      'Investor relations for Amir Chand Jagdish Kumar (Exports) Ltd: results, annual reports, shareholding, governance policies, filings and offer documents.',
+    seoTitle: 'Investor Relations | Aeroplane Rice',
+    seoDescription: 'Investor relations at Aeroplane Rice: financial results, filings, announcements and governance information.',
     blocks: [
       {
         t: 'links',
@@ -281,9 +278,8 @@ export const pages: Page[] = [
     nav: 'Financials',
     title: 'Financial information.',
     lede: 'Quarterly results, annual reports and returns, investor presentations, and the subsidiary statements.',
-    seoTitle: 'Financial information | Aeroplane Basmati Rice',
-    seoDescription:
-      'Quarterly and annual financial results, annual reports and returns, investor presentations and subsidiary statements for Amir Chand Jagdish Kumar (Exports) Ltd.',
+    seoTitle: 'Financial Results | Aeroplane Rice',
+    seoDescription: 'View Aeroplane Rice financial results and reports for investors.',
     blocks: [{ t: 'docs', section: 'financials' }],
   },
 
@@ -292,9 +288,8 @@ export const pages: Page[] = [
     nav: 'Filings',
     title: 'Filings and announcements.',
     lede: 'Annual general meeting papers, board meeting notices, shareholding, shareholder service forms and the statutory filings.',
-    seoTitle: 'Filings and announcements | Aeroplane Basmati Rice',
-    seoDescription:
-      'AGM notices, board meeting notices, shareholding pattern, shareholder service forms and statutory filings for Amir Chand Jagdish Kumar (Exports) Ltd.',
+    seoTitle: 'Filings & Announcements | Aeroplane Rice',
+    seoDescription: 'Read Aeroplane Rice statutory filings and announcements for investors.',
     blocks: [{ t: 'docs', section: 'announcements' }],
   },
 
@@ -303,9 +298,8 @@ export const pages: Page[] = [
     nav: 'Governance',
     title: 'Corporate governance.',
     lede: 'The board policies and codes, and the disclosures required under Regulation 46 of the SEBI listing regulations.',
-    seoTitle: 'Corporate governance | Aeroplane Basmati Rice',
-    seoDescription:
-      'Board policies and codes, and disclosures under Regulation 46 of SEBI (LODR) Regulations 2015, for Amir Chand Jagdish Kumar (Exports) Ltd.',
+    seoTitle: 'Corporate Governance | Aeroplane Rice',
+    seoDescription: 'Read about corporate governance at Aeroplane Rice, including policies and disclosures.',
     blocks: [{ t: 'docs', section: 'governance' }],
   },
 
@@ -314,9 +308,8 @@ export const pages: Page[] = [
     nav: 'Offer documents',
     title: 'Offer documents.',
     lede: 'The draft red herring prospectus, the red herring prospectus and the prospectus from the 2026 issue.',
-    seoTitle: 'Offer documents | Aeroplane Basmati Rice',
-    seoDescription:
-      'DRHP, RHP and prospectus for the Amir Chand Jagdish Kumar (Exports) Ltd initial public offering.',
+    seoTitle: 'Offer Documents | Aeroplane Rice',
+    seoDescription: 'Access Aeroplane Rice offer documents for investors.',
     blocks: [{ t: 'docs', section: 'offer' }],
   },
 
@@ -325,9 +318,8 @@ export const pages: Page[] = [
     nav: 'Careers',
     title: 'Work here.',
     lede: 'We hire for the mill, the labs, sales and the office.',
-    seoTitle: 'Careers | Aeroplane Basmati Rice',
-    seoDescription:
-      'Open roles and how to apply at Amir Chand Jagdish Kumar (Exports) Ltd, the company behind Aeroplane Basmati Rice.',
+    seoTitle: 'Careers | Aeroplane Rice',
+    seoDescription: 'Explore careers at Aeroplane Rice and find out how to join our team.',
     blocks: [
       {
         t: 'p',
@@ -346,9 +338,8 @@ export const pages: Page[] = [
     nav: 'Contact',
     title: 'Where to find us.',
     lede: 'Four offices. The mill at Safidon runs through the season.',
-    seoTitle: 'Contact | Aeroplane Basmati Rice',
-    seoDescription:
-      'Offices and contact details for Amir Chand Jagdish Kumar (Exports) Ltd — Delhi, Safidon, Alipur and Amritsar.',
+    seoTitle: 'Contact Us | Aeroplane Rice',
+    seoDescription: 'Contact Aeroplane Rice for orders, product questions and support. We are happy to help.',
     blocks: [
       {
         t: 'places',

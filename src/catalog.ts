@@ -1,5 +1,6 @@
 // How the catalogue is named and grouped for shoppers and search engines: one landing page per
 // category, a descriptive name per product, and the titles and descriptions each page carries.
+import metaTags from './meta-tags.json';
 import { categories, price, type Product } from './products';
 
 export type ShopCategory = { name: string; slug: string; heading: string; intro: string; seoTitle: string; seoDescription: string };
@@ -101,9 +102,14 @@ export function productSeo(product: Product, info?: { short: string; paragraphs:
     : points.length ? `${points.slice(0, 3).join(', ')}.` : 'Packed by Aeroplane and delivered free across India.', Math.max(room, 40));
   const title = `Buy Aeroplane ${name} Online`;
   const range = sizes.length > 1 ? `${sizes[0]} to ${sizes[sizes.length - 1]}` : sizes[0];
+  // what the product is, in its own words: structured data uses this whatever the meta tags say
+  const summary = `Aeroplane ${name}: ${lead}${tail}`;
+  const set = (metaTags.products as Record<string, { title: string; description: string }>)[product.id];
   return {
-    // the pack sizes are added only while the title still fits a search result
-    title: `${title} | ${range}`.length <= 65 ? `${title} | ${range}` : title,
-    description: `Aeroplane ${name}: ${lead}${tail}`,
+    // the SEO team's own words (src/meta-tags.json) come first; a product without them gets these,
+    // the pack sizes added only while the title still fits a search result
+    title: set?.title ?? (`${title} | ${range}`.length <= 65 ? `${title} | ${range}` : title),
+    description: set?.description ?? summary,
+    summary,
   };
 }

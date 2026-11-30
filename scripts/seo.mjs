@@ -131,7 +131,7 @@ for (const product of products) {
   const info = details[product.id] ?? { short: '', paragraphs: [], highlights: [], gallery: [] };
   const name = fullName(product);
   const path = `/products/${product.id}`;
-  const { title, description } = productSeo(product, info);
+  const { title, description, summary } = productSeo(product, info);
   const images = (info.gallery.length ? info.gallery.map((g) => g.src) : [product.image]).map(abs);
   const highlights = info.highlights.length ? info.highlights : listingHighlights[product.id] ?? [];
   const category = categoryByName(product.category);
@@ -150,7 +150,7 @@ for (const product of products) {
     availability: `https://schema.org/${v.inStock ? 'InStock' : 'OutOfStock'}`, seller: { '@id': abs('/#organization') }, shippingDetails: shipping,
   });
   const common = {
-    description: info.paragraphs[0] ?? description, image: images, brand: { '@type': 'Brand', name: 'Aeroplane' },
+    description: info.paragraphs[0] ?? summary, image: images, brand: { '@type': 'Brand', name: 'Aeroplane' },
     category: product.category, countryOfOrigin: 'IN', manufacturer: { '@id': abs('/#organization') },
   };
   // one product with several pack sizes is a ProductGroup whose variants differ by size
