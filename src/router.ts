@@ -47,3 +47,28 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   navigate(link.href);
 });
+
+// Inside Shopify, put the store's own address in every link. The browser follows a link itself when it
+// is opened in a new tab, copied, or clicked on the page it points to, and Shopify has no /contact.
+if (onShopify) {
+  const useStoreAddress = (link: Element) => {
+    const href = link.getAttribute('href');
+    if (!href || href[0] !== '/' || href[1] === '/') return;
+    const url = new URL(href, location.origin);
+    const path = toStore(url.pathname);
+    if (path !== url.pathname) link.setAttribute('href', path + url.search + url.hash);
+  };
+  new MutationObserver((changes) => {
+    for (const change of changes) {
+      if (change.type === 'attributes') {
+        if ((change.target as Element).matches('a')) useStoreAddress(change.target as Element);
+        continue;
+      }
+      for (const node of change.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches('a[href]')) useStoreAddress(node);
+        node.querySelectorAll('a[href]').forEach(useStoreAddress);
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+}
