@@ -1,0 +1,258 @@
+{%- comment -%}
+  Meta Pixel with the shop's events. It only listens: it never changes a request, the cart or a click.
+
+  Event              Sent when
+  PageView           a page loads, and each time the app changes page
+  ViewContent        a product page opens                       (the app's view_item)
+  AddToCart          Shopify has accepted the pack              (/cart/add.js answered OK)
+  InitiateCheckout   Checkout or Buy now                        (begin_checkout, or Buy now's add)
+  AddPaymentInfo     the subscription popup opens Razorpay      (Easy Subscriptions' pre-order)
+  Purchase           a subscription is paid                     (the /?subscribed=1 page)
+  Search, Contact    the shop search; WhatsApp, phone and email links
+
+  Shopify's own checkout does not run theme code. Its AddPaymentInfo and Purchase come from the custom
+  pixel in Settings > Customer events (scripts/meta/custom-pixel.js). Don't also connect this pixel
+  in the Facebook & Instagram app: every event would be counted twice.
+  Product ids are Shopify variant ids, the ids Shopify's product feed gives a Meta catalogue.
+{%- endcomment -%}
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+</script>
+<script>
+(function () {
+  var ID = '2650341308766021';
+  var CURRENCY = 'INR';
+  var PENDING = 'aeroplane-meta-pending';
+  // handle: [title, type]
+  var PRODUCTS = { {%- for item in collections.all.products -%}{{ item.handle | json }}:[{{ item.title | replace: 'Raw La-Taste', 'La-Taste' | json }},{{ item.type | json }}]{%- unless forloop.last %},{% endunless -%}{%- endfor -%} };
+  // a signed-in customer, already hashed
+  var user = { {%- if customer -%}
+    {%- liquid
+      assign em = customer.email | strip | downcase
+      assign fn = customer.first_name | strip | downcase
+      assign ln = customer.last_name | strip | downcase
+      assign ph = customer.phone | default: customer.default_address.phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+'
+      assign ph_size = ph | size
+      if ph_size == 10
+        assign ph = ph | prepend: '91'
+      endif
+      assign ct = customer.default_address.city | strip | downcase | remove: ' '
+      assign st = customer.default_address.province_code | downcase
+      assign zp = customer.default_address.zip | downcase | remove: ' '
+      assign country = customer.default_address.country_code | downcase
+    -%}
+    {%- if em != blank %}em:{{ em | sha256 | json }},{% endif -%}
+    {%- if ph != blank %}ph:{{ ph | sha256 | json }},{% endif -%}
+    {%- if fn != blank %}fn:{{ fn | sha256 | json }},{% endif -%}
+    {%- if ln != blank %}ln:{{ ln | sha256 | json }},{% endif -%}
+    {%- if ct != blank %}ct:{{ ct | sha256 | json }},{% endif -%}
+    {%- if st != blank %}st:{{ st | sha256 | json }},{% endif -%}
+    {%- if zp != blank %}zp:{{ zp | sha256 | json }},{% endif -%}
+    {%- if country != blank %}country:{{ country | sha256 | json }},{% endif -%}
+  {%- endif -%} };
+
+  function safe(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) {} }; }
+  function uid() { return Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 12); }
+  function cookie(name, value, days) {
+    if (value === undefined) { var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+    document.cookie = name + '=' + encodeURIComponent(value) + ';path=/;max-age=' + Math.round(days * 86400) + ';SameSite=Lax;Secure';
+  }
+  function round(n) { return Math.round(n * 100) / 100; }
+
+  // a random number for this browser: the same visitor is recognised from the first page to the order
+  safe(function () {
+    var visitor = cookie('_aero_vid') || uid();
+    cookie('_aero_vid', visitor, 365);
+    if (cookie('_aero_vid')) user.external_id = visitor;
+  })();
+
+  // a subscription that has just been paid: its details were kept, hashed, when Razorpay opened
+  var paid = null;
+  safe(function () {
+    if (new URLSearchParams(location.search).get('subscribed') !== '1') return;
+    var kept = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+    sessionStorage.removeItem(PENDING);
+    if (!kept || Date.now() - kept.at > 7200000) return;
+    paid = kept;
+    for (var k in kept.user) user[k] = kept.user[k];
+  })();
+
+  fbq.disablePushState = true; // page changes are sent below, with their own event id
+  fbq('set', 'autoConfig', false, ID); // no guessed events (SubscribedButtonClick): only the ones named here
+  fbq('init', ID, user);
+
+  function send(event, data, id) { fbq('trackSingle', ID, event, data || {}, { eventID: id || event.toLowerCase() + '.' + uid() }); }
+
+  // ---- products -------------------------------------------------------------------------------
+  function variants() { return (window.__AEROPLANE__ && window.__AEROPLANE__.variants) || {}; }
+  function byId(id) {
+    var all = variants(), n = Number(String(id).split('/').pop());
+    for (var h in all) for (var i = 0; i < all[h].length; i++) if (all[h][i].id === n) return { handle: h, id: n, size: all[h][i].size, price: all[h][i].price };
+    return null;
+  }
+  function bySize(handle, size) {
+    var list = variants()[handle] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].size === size) return byId(list[i].id);
+    return null;
+  }
+  // a line: { id, quantity, price (each), handle, size }
+  function line(variant, quantity, price) {
+    return { id: String(variant.id), quantity: Number(quantity) || 1, item_price: round(Number(price) > 0 ? Number(price) : variant.price), handle: variant.handle };
+  }
+  function planPrice(properties) { return properties && Number(properties['_aeroplane-plan-price']); }
+  function payload(lines, value) {
+    var names = lines.map(function (l) { return (PRODUCTS[l.handle] || [])[0]; }).filter(Boolean);
+    var types = lines.map(function (l) { return (PRODUCTS[l.handle] || [])[1]; }).filter(Boolean);
+    var data = {
+      content_type: 'product',
+      content_ids: lines.map(function (l) { return l.id; }),
+      contents: lines.map(function (l) { return { id: l.id, quantity: l.quantity, item_price: l.item_price }; }),
+      num_items: lines.reduce(function (n, l) { return n + l.quantity; }, 0),
+      value: round(value > 0 ? value : lines.reduce(function (n, l) { return n + l.item_price * l.quantity; }, 0)),
+      currency: CURRENCY
+    };
+    if (names.length) data.content_name = names.join(', ').slice(0, 200);
+    if (types.length) data.content_category = types.filter(function (t, i) { return types.indexOf(t) === i; }).join(', ');
+    return data;
+  }
+  function merge(lines) {
+    return lines.reduce(function (out, l) {
+      var same = out.filter(function (o) { return o.id === l.id && o.item_price === l.item_price; })[0];
+      if (same) same.quantity += l.quantity; else out.push(Object.assign({}, l));
+      return out;
+    }, []);
+  }
+
+  // ---- PageView -------------------------------------------------------------------------------
+  var shown = location.pathname;
+  send('PageView');
+  var moved = safe(function () { if (location.pathname !== shown) { shown = location.pathname; send('PageView'); } });
+  var push = history.pushState;
+  history.pushState = function () { var r = push.apply(this, arguments); moved(); return r; };
+  window.addEventListener('popstate', moved);
+
+  // ---- the app's own shop events --------------------------------------------------------------
+  var cart = [];
+  var started = 0;
+  var checkout = safe(function (extra) {
+    if (Date.now() - started < 8000) return;
+    var lines = merge(cart.concat(extra || []));
+    if (!lines.length) return;
+    started = Date.now();
+    cookie('_aero_ic', String(started), 1 / 12); // the checkout's own pixel won't send it again
+    send('InitiateCheckout', payload(lines));
+  });
+  var gtagWas = window.gtag;
+  var heard = safe(function (args) {
+    if (args[0] !== 'event' || !args[2] || !args[2].items) return;
+    var lines = args[2].items.map(function (i) { var v = bySize(i.item_id, i.item_variant); return v && line(v, i.quantity, i.price); }).filter(Boolean);
+    if (!lines.length) return;
+    if (args[1] === 'view_item') send('ViewContent', payload(lines));
+    if (args[1] === 'begin_checkout') checkout(cart.length ? [] : lines);
+  });
+  window.gtag = function () { heard(arguments); if (gtagWas) return gtagWas.apply(this, arguments); };
+
+  var buyNow = 0;
+  document.addEventListener('click', safe(function (event) {
+    var el = event.target && event.target.closest && event.target.closest('a[href],button');
+    if (!el) return;
+    if (el.matches('.pdp button.btn--line') && /^buy now$/i.test(el.textContent.trim())) buyNow = Date.now();
+    // Checkout, or the Subscribe & checkout button that Easy Subscriptions puts in its place
+    if (el.closest('.cart__foot')) checkout();
+    var href = el.getAttribute('href') || '';
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) send('Contact', { content_name: 'WhatsApp' });
+    else if (/^tel:/.test(href)) send('Contact', { content_name: 'Phone' });
+    else if (/^mailto:/.test(href)) send('Contact', { content_name: 'Email' });
+  }), true);
+
+  // ---- requests to Shopify's cart and to Easy Subscriptions -----------------------------------
+  function added(body) {
+    var items = body && (body.items || [body]);
+    var lines = (items || []).map(function (i) { var v = byId(i.id); return v && line(v, i.quantity, planPrice(i.properties)); }).filter(Boolean);
+    if (!lines.length) return;
+    send('AddToCart', payload(lines));
+    if (Date.now() - buyNow < 15000) { buyNow = 0; checkout(lines); }
+  }
+  function remember(data) {
+    cart = (data.items || []).map(function (i) {
+      var v = byId(i.variant_id);
+      return v && line(v, i.quantity, planPrice(i.properties) || (i.final_price != null ? i.final_price / 100 : 0));
+    }).filter(Boolean);
+  }
+  var STATES = { 'andhra pradesh': 'ap', 'arunachal pradesh': 'ar', 'assam': 'as', 'bihar': 'br', 'chhattisgarh': 'cg', 'goa': 'ga', 'gujarat': 'gj', 'haryana': 'hr', 'himachal pradesh': 'hp', 'jharkhand': 'jh', 'karnataka': 'ka', 'kerala': 'kl', 'madhya pradesh': 'mp', 'maharashtra': 'mh', 'manipur': 'mn', 'meghalaya': 'ml', 'mizoram': 'mz', 'nagaland': 'nl', 'odisha': 'or', 'punjab': 'pb', 'rajasthan': 'rj', 'sikkim': 'sk', 'tamil nadu': 'tn', 'telangana': 'ts', 'tripura': 'tr', 'uttar pradesh': 'up', 'uttarakhand': 'uk', 'west bengal': 'wb', 'andaman and nicobar islands': 'an', 'chandigarh': 'ch', 'dadra and nagar haveli': 'dn', 'daman and diu': 'dd', 'delhi': 'dl', 'jammu and kashmir': 'jk', 'ladakh': 'la', 'lakshadweep': 'ld', 'puducherry': 'py' };
+  function person(b) {
+    var t = function (v) { return String(v || '').trim().toLowerCase(); };
+    var phone = String(b.phone || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (phone.length === 10) phone = '91' + phone;
+    return {
+      em: t(b.email), ph: phone, fn: t(b.firstName), ln: t(b.lastName), ct: t(b.city).replace(/\s/g, ''),
+      st: STATES[t(b.province)] || t(b.province), zp: t(b.zip).replace(/\s/g, ''), country: t(b.country) === 'india' ? 'in' : t(b.countryCode || b.country)
+    };
+  }
+  function hash(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function hashed(values) {
+    var keys = Object.keys(values).filter(function (k) { return values[k]; });
+    return Promise.all(keys.map(function (k) { return hash(values[k]); })).then(function (h) {
+      return keys.reduce(function (out, k, i) { out[k] = h[i]; return out; }, {});
+    });
+  }
+  // Razorpay is about to open for a subscription: keep what Purchase will need on /?subscribed=1
+  function paying(body, answer) {
+    var result = answer && answer.status && answer.result;
+    if (!result || !result.order_id) return;
+    var items = body.items || [{ variantId: body.variantId, quantity: body.quantity, properties: body.lineItemProperties }];
+    var lines = items.map(function (i) { var v = byId(i.variantId); return v && line(v, i.quantity, planPrice(i.properties)); }).filter(Boolean);
+    if (!lines.length) return;
+    var total = 0;
+    try { total = window.SUBXCheckoutPopup._quote.totals.chargeMinor / 100; } catch (e) {}
+    var data = payload(lines, total);
+    hashed(person(body)).then(safe(function (details) {
+      sessionStorage.setItem(PENDING, JSON.stringify({ at: Date.now(), order: result.order_id, data: data, user: details }));
+      // a second init is ignored, so the details join the pixel's own; without them the event still goes
+      safe(function () { fbq.getState().pixels.forEach(function (p) { if (p.id === ID) Object.assign(p.userData, details); }); })();
+      send('AddPaymentInfo', data, 'addpaymentinfo.' + result.order_id);
+    })).catch(function () {});
+  }
+  var fetchWas = window.fetch;
+  window.fetch = function (input, init) {
+    var answer = fetchWas.apply(this, arguments);
+    safe(function () {
+      var url = String((input && input.url) || input || '');
+      var json = function () { return init && typeof init.body === 'string' ? JSON.parse(init.body) : null; };
+      if (/\/cart\/add(\.js)?(\?|$)/.test(url)) {
+        answer.then(safe(function (r) { if (r.ok) added(json()); }), function () {});
+      } else if (/\/cart(\.js)(\?|$)/.test(url)) {
+        answer.then(function (r) { if (r.ok) return r.clone().json().then(safe(remember)); }).catch(function () {});
+      } else if (/\/api\/external\/checkout\/pre-order\?/.test(url)) {
+        answer.then(function (r) { return r.clone().json().then(safe(function (a) { paying(json(), a); })); }).catch(function () {});
+      }
+    })();
+    return answer;
+  };
+
+  // ---- Purchase, for subscriptions ------------------------------------------------------------
+  if (paid) send('Purchase', Object.assign({}, paid.data, { order_id: paid.order }), 'purchase.' + paid.order);
+
+  // ---- Search ---------------------------------------------------------------------------------
+  var typing, searched = '';
+  document.addEventListener('input', safe(function (event) {
+    if (!event.target || event.target.id !== 'shop-search') return;
+    clearTimeout(typing);
+    var term = event.target.value.trim();
+    typing = setTimeout(safe(function () { if (term.length > 2 && term !== searched) { searched = term; send('Search', { search_string: term }); } }), 1500);
+  }), true);
+})();
+</script>
+<!-- End Meta Pixel Code -->
