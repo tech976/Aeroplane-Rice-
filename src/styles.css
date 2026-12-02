@@ -199,6 +199,8 @@ h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spa
 }
 /* upright tablets have room to centre the buttons on the picture and still clear the corner */
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero__intro, .hero__buy { justify-items: center; } }
+/* landscape screens show the whole 1930x797 banner, no taller than the first screen under the bar */
+@media (aspect-ratio > 1) { .hero { height: auto; min-height: 0; } .hero__banner img { height: auto; aspect-ratio: 1930 / 797; max-height: calc(100svh - 6.7rem); } }
 /* the offer strip runs to two lines on phones */
 @media (max-width: 599px) { .hero { --offer: 3.35rem; } .hero__actions .btn--line { display: none; } }
 
