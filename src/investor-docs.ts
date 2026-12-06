@@ -88,6 +88,8 @@ export const docGroups: Record<string, Group[]> = {
       { title: "Investor press release of financial results for Q2 FY 2026-27", file: "Intimation-letter_Press-Release_06.09.2026-signed-file.pdf", size: 538338 },
       { title: "Newspaper publication of financial results for Q2 FY 2026-27", file: "Newspaper_publication.pdf", size: 1493900 },
       { title: "Intimation: appointment of Collective Artists Network as celebrity engagement partner \u2013 11.06.2026", file: "press-release.pdf", size: 749147 },
+      { title: "Press release: Rashmika Mandanna becomes brand ambassador for Aeroplane Rice & FMCG \u2013 27.11.2026", file: "Press-Release_Rashmika-Mandanna-Brand-Ambassador_27.11.2026.pdf", size: 3698679 },
+      { title: "Intimation of analyst / institutional investor meeting \u2013 09.12.2026", file: "Prior-Intimation-of-Investor-Meet_ACJKEL_04.12.2026.pdf", size: 398262 },
     ] },
     { heading: "Shareholding pattern and governance reports", docs: [
       { title: "Shareholding Pattern", file: "15.-Shareholding-Pattern-1-1.xlsx", size: 16527 },
