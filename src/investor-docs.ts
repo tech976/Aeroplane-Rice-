@@ -13,7 +13,6 @@ export const docGroups: Record<string, Group[]> = {
       { title: 'ACJK FOODS Statement FY 2025-26', file: 'ACJK-STANDALONE-B-L-SHEET-DT-5.9.26.pdf', size: 54214520, url: "https://www.aeroplanerice.com/wp-content/uploads/2026/09/ACJK-STANDALONE-B-L-SHEET-DT-5.9.26.pdf" },
       { title: 'INVESTOR PRESENTATION Q4 & FY 26', file: 'INVESTOR-PRESENTATION_Q4-FY-26.pdf', size: 7242659 },
       { title: 'INVESTORS PRESENTATION Q1 FY 26-27', file: 'investor-presentation_7.8.26.pdf', size: 7776981 },
-      { title: 'INVESTOR PRESENTATION Q2 & H1 FY 26-27', file: 'Investor-Presentation_Q2-H1-FY27_05.12.2026.pdf', size: 5996809 },
       { title: 'Annual Report 2021-22', file: 'ACJKEL_Annual-Report-2021-22.pdf', size: 93648164, url: "https://www.aeroplanerice.com/wp-content/uploads/2025/06/ACJKEL_Annual-Report-2021-22.pdf" },
       { title: 'Annual Report 2022-23', file: 'ACJKEL_Annual-Report-2022-23.pdf', size: 65393961, url: "https://www.aeroplanerice.com/wp-content/uploads/2025/06/ACJKEL_Annual-Report-2022-23.pdf" },
       { title: 'Annual Report 2023-24', file: 'annual-report-consolidated_23-24.pdf', size: 84869039, url: "https://www.aeroplanerice.com/wp-content/uploads/2025/07/annual-report-consolidated_23-24.pdf" },
