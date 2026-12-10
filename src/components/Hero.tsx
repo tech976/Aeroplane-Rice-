@@ -30,7 +30,7 @@ export function Hero() {
       <div className="wrap hero__intro">
         <div>
           {/* read by search engines and screen readers; the banner says the rest */}
-          <h1 className="hero__say">Aeroplane Basmati Rice: aged Indian basmati, rice and kitchen staples</h1>
+          <h1 className="hero__say">Aeroplane Basmati Rice: Best Quality Basmati Rice in India</h1>
           <p className="label">Four decades. Thirty-seven countries.</p>
         </div>
         <div className="hero__buy">

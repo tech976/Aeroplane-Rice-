@@ -4,7 +4,7 @@ import { firstInStock, price, products, type Variant } from '../products';
 import { Stepper, useCart } from './Cart';
 import { ProductCard, Reasons } from './Range';
 import { setSeo } from '../seo';
-import { categoryPath, fullName, listingHighlights, productSeo } from '../catalog';
+import { categoryPath, fullName, listingHighlights, productH1, productSeo } from '../catalog';
 import { Crumbs } from './Crumbs';
 import { Marketplaces } from './Marketplaces';
 import { Band } from './ui';
@@ -112,7 +112,7 @@ export function ProductPage({ id }: { id: string }) {
 
             <div className="pdp__buy">
               <p className="label pdp__category">{product.category}</p>
-              <h1>{name}</h1>
+              <h1>{productH1(product)}</h1>
               <p className="pdp__price">
                 <b>{price(each)}</b>
                 {variant.was > each && <s>{price(variant.was)}</s>}

@@ -3,7 +3,7 @@
 export { default as site } from './site.json';
 export { products, categories, price } from './products';
 export { details } from './product-details';
-export { shopCategories, categoryByName, fullName, listingHighlights, productSeo } from './catalog';
+export { shopCategories, categoryByName, fullName, listingHighlights, productH1, productSeo } from './catalog';
 export { pages, allPages } from './company';
 export { policyPages } from './policies';
 export { docGroups } from './investor-docs';

@@ -3,14 +3,16 @@
 import metaTags from './meta-tags.json';
 import { categories, price, type Product } from './products';
 
-export type ShopCategory = { name: string; slug: string; heading: string; intro: string; seoTitle: string; seoDescription: string };
+export type ShopCategory = { name: string; slug: string; heading: string; intro: string; seoTitle: string; seoDescription: string; h1?: string };
 
 export const shopCategories: ShopCategory[] = [
   {
     name: 'Basmati', slug: 'basmati', heading: 'Basmati rice.',
     intro: 'Grown in the basmati belt at the foot of the Himalayas and rested for eight months before it is milled, so it cooks long, separate and fragrant. Extra-long 1121 grain for biryani, golden sella that holds its shape, and everyday basmati for dal chawal and pulao, in packs from 1 kg to 20 kg.',
-    seoTitle: 'Basmati Rice – Buy Aged Basmati Rice Online | Aeroplane',
-    seoDescription: 'Buy aged Aeroplane basmati rice online: 1121 extra-long grain, golden sella, classic and everyday basmati in 1 kg to 20 kg packs, aged eight months.',
+    seoTitle: 'Best Basmati Rice in India | Basmati Chawal | Aeroplane Rice',
+    seoDescription: 'Shop the best basmati rice in India. Explore 1121 extra-long grain, golden sella, classic and daily basmati chawal in 1 kg to 20 kg packs from Aeroplane Rice.',
+    // the page's main heading, from the SEO team (December 2026); the shop collection keeps 'heading'
+    h1: 'Best Basmati Rice in India – Basmati Chawal Online',
   },
   {
     name: 'Regional rice', slug: 'regional-rice', heading: 'Regional rice.',
@@ -87,6 +89,12 @@ export const listingHighlights: Record<string, string[]> = {
 };
 
 const clip = (text: string, length: number) => (text.length <= length ? text : `${text.slice(0, text.lastIndexOf(' ', length - 1))}…`);
+
+// the product page's main heading where the SEO team gave one (src/meta-tags.json); everywhere
+// else (cards, cart, breadcrumbs, structured data) the product keeps its name
+export function productH1(product: Product) {
+  return (metaTags.products as Record<string, { h1?: string }>)[product.id]?.h1 ?? fullName(product);
+}
 
 export function productSeo(product: Product, info?: { short: string; paragraphs: string[]; highlights: string[] }) {
   const name = fullName(product);

@@ -110,7 +110,7 @@ export function Range({ page }: { page?: string } = {}) {
         <div className="head range__head">
           <div>
             {page
-              ? <h1 className="display">{landing?.heading ?? 'Shop the range.'}</h1>
+              ? <h1 className="display">{landing?.h1 ?? landing?.heading ?? 'Shop the range.'}</h1>
               : <h2 className="display">Shop the range.</h2>}
             <p className="lede">{landing?.intro ?? "Every Aeroplane pack, at today's shop prices. Choose a size and add it to your cart."}</p>
           </div>

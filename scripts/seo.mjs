@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const data = await import(new URL('../.seo-build/seo-data.js', import.meta.url));
-const { site, products, details, shopCategories, categoryByName, fullName, listingHighlights, productSeo, pages, allPages, policyPages, docGroups, crumbsFor, price } = data;
+const { site, products, details, shopCategories, categoryByName, fullName, listingHighlights, productH1, productSeo, pages, allPages, policyPages, docGroups, crumbsFor, price } = data;
 
 const template = readFileSync('dist/index.html', 'utf8');
 
@@ -97,7 +97,7 @@ const productLink = (p) => `${link(`/products/${p.id}`, fullName(p))}, from ${pr
 page({
   path: '/', title: site.title, description: site.description,
   schema: [organisation, { '@type': 'WebSite', '@id': abs('/#website'), name: site.name, url: abs('/'), publisher: { '@id': abs('/#organization') }, inLanguage: 'en-IN' }],
-  body: `<h1>Aeroplane Basmati Rice: aged Indian basmati, rice and kitchen staples</h1><p>${esc(site.description)}</p>
+  body: `<h1>Aeroplane Basmati Rice: Best Quality Basmati Rice in India</h1><p>${esc(site.description)}</p>
 <h2>Shop by category</h2>${list(shopCategories.map((c) => `${link(`/shop/${c.slug}`, c.name)}: ${esc(c.intro)}`))}
 <h2>The range</h2>${list(products.map(productLink))}`,
 });
@@ -120,7 +120,7 @@ for (const c of shopCategories) {
   page({
     path: `/shop/${c.slug}`, title: c.seoTitle, description: c.seoDescription,
     schema: [collection(`/shop/${c.slug}`, c.name, items)],
-    body: `<h1>${esc(c.heading)}</h1><p>${esc(c.intro)}</p><h2>${items.length} products</h2>${list(items.map(productLink))}
+    body: `<h1>${esc(c.h1 ?? c.heading)}</h1><p>${esc(c.intro)}</p><h2>${items.length} products</h2>${list(items.map(productLink))}
 <p>Other categories: ${shopCategories.filter((o) => o !== c).map((o) => link(`/shop/${o.slug}`, o.name)).join(', ')}.</p>`,
   });
 }
@@ -164,7 +164,7 @@ for (const product of products) {
 
   page({
     path, title, description, image: product.image, type: 'product', schema: [organisation, schema],
-    body: `<h1>${esc(name)}</h1><p>${link(`/shop/${category.slug}`, product.category)}</p>
+    body: `<h1>${esc(productH1(product))}</h1><p>${link(`/shop/${category.slug}`, product.category)}</p>
 <h2>Pack sizes and prices</h2>${list(product.variants.map((v) => `${esc(v.size)}: ${price(v.price)}${v.was > v.price ? ` (was ${price(v.was)})` : ''}${v.inStock ? '' : ', sold out'}`))}
 ${info.short ? `<p>${esc(info.short)}</p>` : ''}${info.paragraphs.length || highlights.length ? `<h2>About this pack</h2>${info.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}${highlights.length ? list(highlights.map(esc)) : ''}` : ''}
 <h2>Details</h2>${list([
