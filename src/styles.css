@@ -199,8 +199,16 @@ h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spa
 }
 /* upright tablets have room to centre the buttons on the picture and still clear the corner */
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero__intro, .hero__buy { justify-items: center; } }
-/* landscape screens show the whole 1930x797 banner, no taller than the first screen under the bar */
-@media (aspect-ratio > 1) { .hero { height: auto; min-height: 0; } .hero__banner img { height: auto; aspect-ratio: 1930 / 797; max-height: calc(100svh - 6.7rem); } }
+/* phones: the tall banner covers the space, framed so her head, the products and the tagline clear the buttons */
+@media (max-aspect-ratio: 1/1) { .hero__banner img { object-position: 50% 40%; } }
+/* upright tablets: the whole tall banner fits the height, its sides soften into a blurred copy of itself */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .hero__banner { container-type: size; overflow: hidden; }
+  .hero__banner::before { content: ""; position: absolute; inset: -40px; background: url("/assets/img/banner-tall-v13-bg.webp") 50% 21% / cover; filter: blur(16px) brightness(.85); }
+  .hero__banner img { position: relative; object-position: 50% 21%; width: min(100%, 100cqh * .66); margin-inline: auto; -webkit-mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
+}
+/* landscape screens: the wide banner edge to edge, exactly the first screen under the bar, so the buttons never need a scroll */
+@media (aspect-ratio > 1) { .hero { height: auto; min-height: 0; } .hero__banner img { aspect-ratio: 1966 / 756; width: 100%; height: min(100svh - 6.7rem, 62.5vw); object-position: 50% 33%; } }
 /* the offer strip runs to two lines on phones */
 @media (max-width: 599px) { .hero { --offer: 3.35rem; } .hero__actions .btn--line { display: none; } }
 
