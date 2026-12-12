@@ -1,8 +1,8 @@
 import { asset } from '../host';
 import { Marketplaces } from './Marketplaces';
 
-const WIDE = { small: '/assets/img/banner-wide-v8-s.webp', smallW: 1600, full: '/assets/img/banner-wide-v8.webp', fullW: 1966 };
-const TALL = { small: '/assets/img/banner-tall-v13-s.webp', smallW: 640, full: '/assets/img/banner-tall-v13.webp', fullW: 987 };
+const WIDE = { small: '/assets/img/banner-wide-v3-s.webp', smallW: 1280, full: '/assets/img/banner-wide-v3.webp', fullW: 1930 };
+const TALL = { small: '/assets/img/banner-9x16-v5-s.webp', smallW: 640, full: '/assets/img/banner-9x16-v5.webp', fullW: 941 };
 const set = (b: typeof TALL) => `${asset(b.small)} ${b.smallW}w, ${asset(b.full)} ${b.fullW}w`;
 
 /**
@@ -17,13 +17,13 @@ export function Hero() {
         <source
           media="(max-aspect-ratio: 1/1)"
           srcSet={set(TALL)}
-          sizes="max(100vw, (100svh - 7.85rem) * 0.6)" width={987} height={1652}
+          sizes="100vw" width={941} height={1672}
         />
         <img
           src={asset(WIDE.full)}
           srcSet={set(WIDE)}
-          sizes="max(100vw, (100vh - 6.7rem) * 2.6)" width={1966} height={756} fetchPriority="high"
-          alt="Rashmika Mandanna presenting Aeroplane La-Taste basmati rice in green and blue bags, with Aeroplane salt, sooji, besan, maida, atta and sugar, in a warm wooden kitchen"
+          sizes="100vw" width={1930} height={797} fetchPriority="high"
+          alt="Aeroplane La-Taste basmati rice in green and blue bags, with Aeroplane maida, atta, sooji, salt, sugar and besan, on a wooden stand in a warm kitchen"
         />
       </picture>
 

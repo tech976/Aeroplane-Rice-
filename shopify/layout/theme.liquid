@@ -37,8 +37,8 @@
 {{ 'fonts-montserrat.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'fonts-manrope.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {%- if template.name == 'index' %}
-<link rel="preload" as="image" media="(min-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-wide-v8-s.webp?v={{ asset_version }} 1600w, {{ asset_base }}img-banner-wide-v8.webp?v={{ asset_version }} 1966w" imagesizes="max(100vw, (100vh - 6.7rem) * 2.6)" fetchpriority="high">
-<link rel="preload" as="image" media="(max-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-tall-v13-s.webp?v={{ asset_version }} 640w, {{ asset_base }}img-banner-tall-v13.webp?v={{ asset_version }} 987w" imagesizes="max(100vw, (100svh - 7.85rem) * 0.6)" fetchpriority="high">
+<link rel="preload" as="image" media="(min-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-wide-v3-s.webp?v={{ asset_version }} 1280w, {{ asset_base }}img-banner-wide-v3.webp?v={{ asset_version }} 1930w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(max-aspect-ratio: 1/1)" imagesrcset="{{ asset_base }}img-banner-9x16-v5-s.webp?v={{ asset_version }} 640w, {{ asset_base }}img-banner-9x16-v5.webp?v={{ asset_version }} 941w" imagesizes="100vw" fetchpriority="high">
 {%- endif %}
 {{ 'aeroplane.css' | asset_url | stylesheet_tag }}
 {{ content_for_header }}
