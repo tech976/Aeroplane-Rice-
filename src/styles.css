@@ -572,20 +572,22 @@ a.filters__pill { text-decoration: none; }
 
 /* ---------- Reviews ---------- */
 .pdp__reviews { padding-block: 0 var(--space); }
-.reviews__sum { display: grid; gap: 1.1rem; justify-items: start; color: var(--indigo); }
-/* the scores share two columns, so every row of stars starts at the same place */
-.reviews__scores { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 1.1rem 1.25rem; }
-.reviews__scores li { display: contents; }
-.reviews__scores b { justify-self: end; font: 700 clamp(3rem, 5vw, 4.5rem)/.85 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.reviews__scores li > span { display: grid; gap: .45rem; justify-items: start; }
-.reviews__count { display: flex; align-items: center; gap: .45rem; font-size: .875rem; font-weight: 600; }
-.shop-logo { width: auto; height: 1.15rem; }
-.shop-logo--flipkart { height: 1.3rem; }
-.reviews__count .shop-logo { height: 1.35rem; }
-.reviews__count .shop-logo--flipkart { height: 1.5rem; }
+.shop-logo { --h: 1.15rem; width: auto; height: var(--h); }
+/* Flipkart's file includes its tall bag icon, so its lettering is shorter than Amazon's at the same
+   height; this ratio makes the two wordmarks' letters look the same size */
+.shop-logo--flipkart { height: calc(var(--h) * 1.38); }
 .reviews__note { max-width: 34em; font-size: .875rem; color: var(--night); opacity: .8; }
+.reviews__intro { display: grid; gap: 1.25rem; }
+/* the brand tally: a big count, who gave it, and where */
+.reviews__tally { display: grid; gap: .55rem; justify-items: start; color: var(--indigo); }
+.reviews__tally b { font: 700 clamp(3.25rem, 6vw, 5rem)/.85 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.reviews__tally p { font-weight: 600; }
+.reviews__star { color: var(--red); white-space: nowrap; }
+.reviews__on { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.reviews__on span { display: inline-flex; align-items: center; gap: .55rem; }
+.reviews__on .shop-logo { --h: 1.45rem; }
+@media (min-width: 900px) { .reviews__tally { justify-self: end; justify-items: end; text-align: right; } }
 .stars { --w: 5.5rem; position: relative; display: inline-block; width: var(--w); height: calc(var(--w) / 5); }
-.stars--large { --w: 7rem; }
 .stars svg { width: var(--w); max-width: none; height: 100%; fill: var(--rule); }
 .stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
 .stars__fill svg { fill: var(--red); }

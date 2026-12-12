@@ -1,6 +1,6 @@
 import { products, type Product } from '../products';
 import { fullName } from '../catalog';
-import { ratingsFor, reviewsFor, shopNames, type Review } from '../reviews';
+import { highRatings, reviewsFor, shopNames, type Review } from '../reviews';
 import type { Shop } from '../marketplace-links';
 import { asset } from '../host';
 
@@ -11,9 +11,9 @@ const row = (
 );
 
 /** Five stars, filled to the rating: an empty row with a filled row over it, cut to width. */
-function Stars({ value, size = 'small' }: { value: number; size?: 'small' | 'large' }) {
+function Stars({ value }: { value: number }) {
   return (
-    <span className={`stars stars--${size}`} role="img" aria-label={`${value} out of 5 stars`}>
+    <span className="stars stars--small" role="img" aria-label={`${value} out of 5 stars`}>
       {row}
       <span className="stars__fill" style={{ width: `${(value / 5) * 100}%` }}>{row}</span>
     </span>
@@ -29,7 +29,7 @@ function ShopLogo({ shop }: { shop: Shop }) {
 }
 
 function Card({ review, here }: { review: Review; here: string }) {
-  const about = review.product !== here ? products.find((p) => p.id === review.product) : undefined;
+  const about = products.find((p) => p.id === review.product);
   return (
     <li className="review">
       <article>
@@ -39,7 +39,11 @@ function Card({ review, here }: { review: Review; here: string }) {
         <footer>
           <p className="review__who"><b>{review.name}</b></p>
           <p className="review__src">{review.verified ? 'Verified purchase on' : 'Review on'} <ShopLogo shop={review.source === 'Amazon' ? 'amazon' : 'flipkart'} /></p>
-          {about && <p className="review__about">About <a href={`/products/${about.id}`}>{fullName(about)}</a></p>}
+          {about && (
+            <p className="review__about">
+              About {about.id === here ? 'this pack' : <a href={`/products/${about.id}`}>{fullName(about)}</a>}
+            </p>
+          )}
         </footer>
       </article>
     </li>
@@ -47,38 +51,29 @@ function Card({ review, here }: { review: Review; here: string }) {
 }
 
 export function Reviews({ product }: { product: Product }) {
-  const { reviews, own } = reviewsFor(product);
-  const ratings = ratingsFor(product.id);
+  const reviews = reviewsFor(product);
   if (reviews.length === 0) return null;
-  const name = fullName(product);
 
   return (
     <section className="pdp__reviews" aria-labelledby="reviews-title">
       <div className="wrap">
         <div className="head">
-          <h2 id="reviews-title" className="display">What buyers say.</h2>
-          <div className="reviews__sum">
-            {ratings.length > 0 && (
-              <ul className="reviews__scores">
-                {ratings.map((r) => (
-                  <li key={r.shop}>
-                    <b>{r.rating.toFixed(1)}</b>
-                    <span><Stars value={r.rating} size="large" /><span className="reviews__count">{r.count.toLocaleString('en-IN')} {r.count === 1 ? 'rating' : 'ratings'} on <ShopLogo shop={r.shop} /></span></span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="reviews__intro">
+            <h2 id="reviews-title" className="display">What buyers say.</h2>
             <p className="reviews__note">
-              {own === reviews.length
-                ? `Reviews of ${name}, quoted word for word from Amazon and Flipkart.`
-                : own > 0
-                  ? `${own === 1 ? 'One review' : `${own} reviews`} of ${name}, then reviews of other Aeroplane packs, each marked with the pack it is about. All quoted word for word from Amazon and Flipkart.`
-                  : 'Reviews of other Aeroplane packs, each marked with the pack it is about. All quoted word for word from Amazon and Flipkart.'}
+              Reviews of Aeroplane rice and staples, quoted word for word from Amazon and Flipkart. Each one names the pack it is about.
             </p>
           </div>
+          <aside className="reviews__tally" aria-label={`${highRatings.shown} buyers rated Aeroplane 4 or 5 stars on Amazon and Flipkart`}>
+            <b aria-hidden="true">{highRatings.shown}</b>
+            <p aria-hidden="true">buyers rated us <span className="reviews__star">4★</span> or <span className="reviews__star">5★</span></p>
+            <p className="reviews__on" aria-hidden="true">
+              on {highRatings.shops.map((shop, i) => <span key={shop}>{i > 0 && 'and '}<ShopLogo shop={shop} /></span>)}
+            </p>
+          </aside>
         </div>
         <ul className="reviews">
-          {reviews.map((review) => <Card key={`${review.product}-${review.name}-${review.iso}`} review={review} here={product.id} />)}
+          {reviews.map((review) => <Card key={`${review.source}-${review.product}-${review.name}-${review.title}`} review={review} here={product.id} />)}
         </ul>
       </div>
     </section>
