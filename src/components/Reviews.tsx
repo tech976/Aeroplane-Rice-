@@ -75,9 +75,6 @@ export function Reviews({ product }: { product: Product }) {
                   ? `${own === 1 ? 'One review' : `${own} reviews`} of ${name}, then reviews of other Aeroplane packs, each marked with the pack it is about. All quoted word for word from Amazon and Flipkart.`
                   : 'Reviews of other Aeroplane packs, each marked with the pack it is about. All quoted word for word from Amazon and Flipkart.'}
             </p>
-            {ratings.map((r) => (
-              <a key={r.shop} className="btn btn--line btn--small" href={r.url} target="_blank" rel="noopener">Read every review on {shopNames[r.shop]}</a>
-            ))}
           </div>
         </div>
         <ul className="reviews">

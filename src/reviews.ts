@@ -5,8 +5,9 @@
 // - Amazon.in listings (the reviews each listing shows), and older Amazon.in reviews of the same
 //   products as collected by pricee.com, from the brand's earlier Amazon listings;
 // - Flipkart review pages for La-Taste and 1121 Steam.
-// Only 4 and 5 star reviews were picked, each shown with its own stars. Every listing's overall
-// rating, low or high, is shown as it stands (listingRatings) with a link to all of its reviews.
+// Only 4 and 5 star reviews are shown, each with its own stars. A listing's overall rating
+// (listingRatings) is kept as it stands and shown only when it is 4.0 or higher; a lower one is
+// left off the page, never raised.
 //
 // Never add a review that was not written by a customer, and never change a review's words.
 import { products, type Product } from './products';
@@ -28,7 +29,7 @@ export type Review = {
 };
 
 // picked best first, product by product
-const scraped: Review[] = [
+const picked: Review[] = [
   { "product": "1121-extra-long-grain-rice", "name": "Jai Prakash Sharma", "rating": 5, "title": "Very good rice", "text": "Great taste and very light and soft on cooking. I have been using it for 3 years regularly and got on Amazon this time. Great price and good delivery.", "date": "May 2019", "iso": "2019-05", "source": "Amazon", "verified": false },
   { "product": "1121-extra-long-grain-rice", "name": "Vini", "rating": 5, "title": "Long grain rice", "text": "Long grain rice, best at this price and best in taste too! This is our regular use rice and everyone at home loves the texture and flavor.", "date": "August 2019", "iso": "2019-08", "source": "Amazon", "verified": false },
   { "product": "1121-extra-long-grain-rice", "name": "Mohammed Ibrahim Farooqui", "rating": 5, "title": "Super!", "text": "Thank you Flipkart, long grain rice, satisfied with the product.", "date": "August 2021", "iso": "2021-08", "source": "Flipkart", "verified": true },
@@ -109,8 +110,15 @@ export const shopNames: Record<Shop, string> = {
 };
 
 /** Each overall rating of the product, with a link to read all of its reviews there. */
+/** the lowest rating, of a review or of a listing, that a product page shows */
+const LOWEST = 4;
+
+const scraped = picked.filter((r) => r.rating >= LOWEST);
+
+/** A product's marketplace ratings of 4.0 or more, each with its listing's address. */
 export const ratingsFor = (productId: string) =>
   (listingRatings[productId] ?? [])
+    .filter((r) => r.rating >= LOWEST)
     .map((r) => ({ ...r, url: listingFor(productId, r.shop) }))
     .filter((r): r is ListingRating & { url: string } => r.url !== null);
 
