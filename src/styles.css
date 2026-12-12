@@ -578,6 +578,41 @@ a.filters__pill { text-decoration: none; }
 .pdp__points li::before { content: ""; position: absolute; left: .2rem; top: 1.4rem; width: .5rem; height: .5rem; rotate: 45deg; background: var(--red); }
 @media (min-width: 900px) { .pdp__about-grid { grid-template-columns: 5fr 7fr; gap: clamp(3rem, 6vw, 7rem); } }
 
+/* ---------- Reviews ---------- */
+.pdp__reviews { padding-block: 0 var(--space); }
+.reviews__sum { display: grid; gap: 1.1rem; justify-items: start; color: var(--indigo); }
+/* the scores share two columns, so every row of stars starts at the same place */
+.reviews__scores { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 1.1rem 1.25rem; }
+.reviews__scores li { display: contents; }
+.reviews__scores b { justify-self: end; font: 700 clamp(3rem, 5vw, 4.5rem)/.85 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.reviews__scores li > span { display: grid; gap: .45rem; justify-items: start; }
+.reviews__count { display: flex; align-items: center; gap: .45rem; font-size: .875rem; font-weight: 600; }
+.shop-logo { width: auto; height: 1.15rem; }
+.shop-logo--flipkart { height: 1.3rem; }
+.reviews__count .shop-logo { height: 1.35rem; }
+.reviews__count .shop-logo--flipkart { height: 1.5rem; }
+.reviews__note { max-width: 34em; font-size: .875rem; color: var(--night); opacity: .8; }
+.stars { --w: 5.5rem; position: relative; display: inline-block; width: var(--w); height: calc(var(--w) / 5); }
+.stars--large { --w: 7rem; }
+.stars svg { width: var(--w); max-width: none; height: 100%; fill: var(--rule); }
+.stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.stars__fill svg { fill: var(--red); }
+.reviews { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.review { display: flex; }
+/* every card in a row is as tall as the tallest, with its name and source along the bottom */
+.review article { flex: 1; display: flex; flex-direction: column; gap: .8rem; padding: clamp(1.25rem, 2.2vw, 1.9rem); background: var(--white); border: 1.5px solid var(--rule); }
+.review h3 { font-size: clamp(1.2rem, 1.6vw, 1.45rem); color: var(--indigo); text-wrap: balance; overflow-wrap: anywhere; }
+.review blockquote { margin: 0; overflow-wrap: anywhere; }
+.review footer { display: grid; gap: .3rem; margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--rule); font-size: .8125rem; }
+.review__who { color: var(--indigo); }
+.review__src { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: rgb(20 17 42 / .78); }
+.review__src .shop-logo { margin-top: .15rem; }
+.review__about { position: relative; padding-left: 1.1rem; font-weight: 600; color: var(--indigo); }
+.review__about::before { content: ""; position: absolute; left: .15rem; top: .55em; width: .45rem; height: .45rem; rotate: 45deg; background: var(--red); }
+.review__about a { text-underline-offset: .2em; }
+@media (min-width: 700px) { .reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 .pdp__cook { position: relative; padding-block: var(--space); overflow: hidden; }
 .pdp__cook .pattern { opacity: .05; -webkit-mask-size: 32rem; mask-size: 32rem; }
 .pdp__cook .wrap { position: relative; }

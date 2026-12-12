@@ -7,6 +7,7 @@ import { setSeo } from '../seo';
 import { categoryPath, fullName, listingHighlights, productH1, productSeo } from '../catalog';
 import { Crumbs } from './Crumbs';
 import { Marketplaces } from './Marketplaces';
+import { Reviews } from './Reviews';
 import { Band } from './ui';
 import { asset, liveVariant, onShopify } from '../host';
 import { bestSaving, plansFor } from '../subscriptions';
@@ -207,6 +208,8 @@ export function ProductPage({ id }: { id: string }) {
           </div>
         </section>
       )}
+
+      <Reviews product={product} />
 
       {isBasmati && (
         <section className="pdp__cook dark">
