@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const data = await import(new URL('../.seo-build/seo-data.js', import.meta.url));
-const { site, products, details, shopCategories, categoryByName, fullName, listingHighlights, productH1, productSeo, pages, allPages, policyPages, docGroups, crumbsFor, price } = data;
+const { site, products, details, shopCategories, categoryByName, fullName, listingHighlights, productH1, productSeo, pages, allPages, policyPages, docGroups, crumbsFor, price, BLOG, posts, postPath, readingMinutes, plain, richHtml, blocksHtml, faqHtml, faqSchema, home, homeQuestions, categoryGuides } = data;
 
 const template = readFileSync('dist/index.html', 'utf8');
 
@@ -19,6 +19,7 @@ const chunk = (name) => chunks.filter((f) => f.startsWith(`${name}-`)).map((f) =
 const codeFor = (path) =>
   path.startsWith('/products/') ? [...chunk('ProductPage'), ...chunk('Crumbs')]
     : path.startsWith('/shop') ? [...chunk('ShopPage'), ...chunk('Crumbs')]
+    : path.startsWith('/blog') ? [...chunk('BlogPage'), ...chunk('Crumbs')]
       : path === '/investors' ? [...chunk('InvestorsPage'), ...chunk('investor-docs')]
         : path === '/' ? [] : [...chunk('CompanyPage'), ...chunk('Crumbs'), ...chunk('investor-docs')];
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -57,7 +58,7 @@ const crumbTrail = (path) => {
 // every page carries the site's main links, so each one is a way in to the rest
 const siteLinks = `<nav aria-label="Main">${[
   link('/', 'Home'), link('/shop', 'Shop'), ...shopCategories.map((c) => link(`/shop/${c.slug}`, c.name)),
-  ...pages.map((p) => link(p.path, p.nav)), ...policyPages.map((p) => link(p.path, p.nav)),
+  link(BLOG.path, BLOG.nav), ...pages.map((p) => link(p.path, p.nav)), ...policyPages.map((p) => link(p.path, p.nav)),
 ].join(' · ')}</nav>`;
 
 // Google Analytics 4, once a measurement id is set in src/site.json
@@ -91,15 +92,34 @@ function page({ path, title, description, image = '/assets/img/og.jpg', type = '
 }
 
 const productLink = (p) => `${link(`/products/${p.id}`, fullName(p))}, from ${price(Math.min(...p.variants.map((v) => v.price)))}`;
+const productById = (id) => { const p = products.find((item) => item.id === id); return p ? productLink(p) : ''; };
 
 // ---------- home, shop and the category pages ----------
 
+// the home page's sections, in the SEO team's words (src/seo-content.ts), in the order the page shows them
+function homeHtml() {
+  const section = (heading, paragraphs) => `<h2>${esc(heading)}</h2>${paragraphs.map((t) => `<p>${richHtml(t)}</p>`).join('')}`;
+  const steps = ['Harvest', 'Threshing', 'Resting', 'Milling', 'Packing'];
+  return [
+    section(home.online.heading, home.online.paragraphs),
+    section(home.quality.heading, home.quality.paragraphs),
+    `<h2>${esc(home.journey.heading)}</h2><ol>${home.journey.steps.map((t, i) => `<li><strong>${steps[i]}.</strong> ${esc(t)}</li>`).join('')}</ol>`,
+    `${section(home.shop.heading, [home.shop.intro, home.shop.guideIntro])}${list(home.shop.guide.map((t) => richHtml(t)))}<p>${richHtml(home.shop.staples)}</p>`,
+    section(home.apps.heading, [home.apps.text]),
+    section(home.table.heading, [home.table.intro]),
+    section(home.house.heading, [home.house.lede, home.house.text]),
+  ].join('\n');
+}
+
+
 page({
   path: '/', title: site.title, description: site.description,
-  schema: [organisation, { '@type': 'WebSite', '@id': abs('/#website'), name: site.name, url: abs('/'), publisher: { '@id': abs('/#organization') }, inLanguage: 'en-IN' }],
+  schema: [organisation, { '@type': 'WebSite', '@id': abs('/#website'), name: site.name, url: abs('/'), publisher: { '@id': abs('/#organization') }, inLanguage: 'en-IN' }, faqSchema(homeQuestions, abs('/#faq'))],
   body: `<h1>Aeroplane Basmati Rice: Best Quality Basmati Rice in India</h1><p>${esc(site.description)}</p>
+${homeHtml()}
 <h2>Shop by category</h2>${list(shopCategories.map((c) => `${link(`/shop/${c.slug}`, c.name)}: ${esc(c.intro)}`))}
-<h2>The range</h2>${list(products.map(productLink))}`,
+<h2>The range</h2>${list(products.map(productLink))}
+${faqHtml(home.faqHeading, homeQuestions)}`,
 });
 
 const collection = (path, name, items) => ({
@@ -117,10 +137,12 @@ page({
 
 for (const c of shopCategories) {
   const items = products.filter((p) => p.category === c.name);
+  const guide = categoryGuides[c.slug];
   page({
     path: `/shop/${c.slug}`, title: c.seoTitle, description: c.seoDescription,
-    schema: [collection(`/shop/${c.slug}`, c.name, items)],
+    schema: [collection(`/shop/${c.slug}`, c.name, items), ...(guide ? [faqSchema(guide.questions, abs(`/shop/${c.slug}#faq`))] : [])],
     body: `<h1>${esc(c.h1 ?? c.heading)}</h1><p>${esc(c.intro)}</p><h2>${items.length} products</h2>${list(items.map(productLink))}
+${guide ? `${blocksHtml(guide.blocks, { product: productById })}\n${faqHtml(guide.faqHeading, guide.questions)}` : ''}
 <p>Other categories: ${shopCategories.filter((o) => o !== c).map((o) => link(`/shop/${o.slug}`, o.name)).join(', ')}.</p>`,
   });
 }
@@ -199,6 +221,34 @@ for (const p of allPages) {
     path: p.path, title: p.seoTitle, description: p.seoDescription,
     schema: isContact ? [organisation, { '@type': 'ContactPage', name: p.seoTitle, url: abs(p.path), about: { '@id': abs('/#organization') } }] : [],
     body: `<h1>${esc(p.title.replace(/\.$/, ''))}</h1><p>${esc(p.lede)}</p>${blocks(p.blocks)}`,
+  });
+}
+
+// ---------- the blog ----------
+
+const imageFile = (post) => `/assets/img/${post.image.name}.jpg`;
+const posting = (post) => ({
+  '@type': 'BlogPosting', '@id': abs(postPath(post)) + '#post', headline: post.seoTitle, name: post.title, description: post.seoDescription,
+  url: abs(postPath(post)), mainEntityOfPage: abs(postPath(post)), image: [abs(imageFile(post)), abs(`/assets/img/${post.image.name}.webp`)],
+  datePublished: post.published, dateModified: post.published, inLanguage: 'en-IN',
+  author: { '@id': abs('/#organization') }, publisher: { '@id': abs('/#organization') }, isPartOf: { '@id': abs(BLOG.path) + '#blog' },
+  timeRequired: `PT${readingMinutes(post)}M`,
+});
+
+page({
+  path: BLOG.path, title: BLOG.seoTitle, description: BLOG.seoDescription, image: posts[0] ? imageFile(posts[0]) : undefined,
+  schema: [organisation, { '@type': 'Blog', '@id': abs(BLOG.path) + '#blog', name: 'Aeroplane Rice blog', url: abs(BLOG.path), publisher: { '@id': abs('/#organization') }, inLanguage: 'en-IN',
+    blogPost: posts.map((p) => ({ '@id': abs(postPath(p)) + '#post' })) }, ...posts.map(posting)],
+  body: `<h1>${esc(BLOG.title.replace(/\.$/, ''))}</h1><p>${esc(BLOG.lede)}</p>${list(posts.map((p) => `${link(postPath(p), p.title)}: ${esc(p.seoDescription)}`))}`,
+});
+
+for (const post of posts) {
+  page({
+    path: postPath(post), title: post.seoTitle, description: post.seoDescription, image: imageFile(post), type: 'article',
+    schema: [organisation, posting(post), faqSchema(post.faq, abs(postPath(post)) + '#faq')],
+    body: `<article><h1>${esc(post.title)}</h1><p>${esc(post.lede)}</p><p>By Aeroplane Rice, ${esc(post.published)}</p>
+${blocksHtml(post.blocks, { product: productById })}
+${faqHtml('Frequently asked questions about buying basmati rice online', post.faq)}</article>`,
   });
 }
 

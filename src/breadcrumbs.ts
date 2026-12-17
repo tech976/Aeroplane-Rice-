@@ -3,15 +3,24 @@
 import { categoryByName, categoryBySlug, fullName } from './catalog';
 import { findPage } from './company';
 import { products } from './products';
+import { BLOG, findPost } from './blog';
 
 export type Crumb = { name: string; path: string };
 
 const HOME: Crumb = { name: 'Home', path: '/' };
 const SHOP: Crumb = { name: 'Shop', path: '/shop' };
+const BLOG_CRUMB: Crumb = { name: BLOG.nav, path: BLOG.path };
 
 export function crumbsFor(path: string): Crumb[] {
   if (path === '/') return [HOME];
   if (path === '/shop') return [HOME, SHOP];
+  if (path === BLOG.path) return [HOME, BLOG_CRUMB];
+
+  const postSlug = path.match(/^\/blog\/([^/]+)$/)?.[1];
+  if (postSlug) {
+    const post = findPost(postSlug);
+    return post ? [HOME, BLOG_CRUMB, { name: post.nav, path }] : [HOME, BLOG_CRUMB];
+  }
 
   const slug = path.match(/^\/shop\/([^/]+)$/)?.[1];
   if (slug) {

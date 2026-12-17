@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { m, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { asset } from '../host';
+import { home } from '../seo-content';
 
 // From the field to the pack, as one hand-drawn scroll that unrolls as the reader scrolls (artwork:
 // Canva, prepared by scripts/story/derive.py). The five drawings sit side by side; scrolling glides
 // from one to the next and rests on each, where it fills the whole screen. The drawings blend into
 // each other only in the strip between two resting places, so at rest nothing but the drawing shows.
-// As the scroll settles on a drawing, its grain blooms from ink into colour.
+// As the scroll settles on a drawing, its grain blooms from ink into colour. The words under each
+// step are the SEO team's (seo-content.ts).
 const chapters = [
-  { id: 'harvest', step: 'Harvest', focus: 0.7, title: 'Cut by hand, in the basmati belt.', text: 'In autumn the paddy ripens at the foot of the Himalayas, and the farmers who grow it for us cut it by hand.', alt: 'Two farmers cutting ripe golden paddy with sickles, the Himalayan foothills behind them' },
-  { id: 'thresh', step: 'Threshing', focus: 0.62, title: 'Threshed, winnowed, dried in the sun.', text: 'The sheaves are beaten to free the grain, the chaff is winnowed off, and the paddy dries in the open air.', alt: 'Farmers threshing sheaves while a woman winnows golden grain onto a drying mat' },
-  { id: 'store', step: 'Resting', focus: 0.68, title: 'Eight months in jute.', text: 'In our warehouses the paddy rests in jute sacks through a winter and a summer, so it cooks long and separate.', alt: 'Workers carrying jute sacks of paddy past tall stacks in a warehouse' },
-  { id: 'mill', step: 'Milling', focus: 0.66, title: 'Milled, polished, sorted.', text: 'Only then is it milled, polished and sorted, grain by grain, on machinery from Japan, Germany and the USA.', alt: 'A miller checking a handful of grain as polished rice pours from a chute' },
-  { id: 'pack', step: 'Packing', focus: 0.6, title: 'Packed as Aeroplane rice.', text: 'Weighed and sealed at our packing house, and on its way to kitchens in India and thirty-seven countries.', alt: 'Rice pouring into a pack of Aeroplane La-Taste basmati on a scale, with more packs lined up on a table' },
+  { id: 'harvest', step: 'Harvest', focus: 0.7, title: 'Cut by hand, in the basmati belt.', text: home.journey.steps[0], alt: 'Two farmers cutting ripe golden paddy with sickles, the Himalayan foothills behind them' },
+  { id: 'thresh', step: 'Threshing', focus: 0.62, title: 'Threshed, winnowed, dried in the sun.', text: home.journey.steps[1], alt: 'Farmers threshing sheaves while a woman winnows golden grain onto a drying mat' },
+  { id: 'store', step: 'Resting', focus: 0.68, title: 'Eight months in jute.', text: home.journey.steps[2], alt: 'Workers carrying jute sacks of paddy past tall stacks in a warehouse' },
+  { id: 'mill', step: 'Milling', focus: 0.66, title: 'Milled, polished, sorted.', text: home.journey.steps[3], alt: 'A miller checking a handful of grain as polished rice pours from a chute' },
+  { id: 'pack', step: 'Packing', focus: 0.6, title: 'Packed as Aeroplane rice.', text: home.journey.steps[4], alt: 'Rice pouring into a pack of Aeroplane La-Taste basmati on a scale, with more packs lined up on a table' },
 ] as const;
 
 const N = chapters.length;
@@ -125,7 +127,7 @@ export function Journey() {
 
         <header className="wrap journey__head">
           <p className="label">From the field to the pack</p>
-          <h2 className="journey__title" id="journey-title">How a grain becomes Aeroplane rice.</h2>
+          <h2 className="journey__title" id="journey-title">{home.journey.heading}</h2>
         </header>
 
         {/* on narrow screens the words of the drawing in view sit beneath the scroll */}

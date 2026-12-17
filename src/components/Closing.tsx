@@ -5,6 +5,8 @@ import { asset } from '../host';
 import { shopCategories } from '../catalog';
 import { policyPages } from '../policies';
 import { questions } from '../faq';
+import { home } from '../seo-content';
+import { Rich } from './Rich';
 
 const WREATH = '<path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(105.1 234.5) rotate(-138.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(119.3 260.8) rotate(-155.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(140.6 281.7) rotate(-172.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(167.1 295.5) rotate(-189.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(196.5 300.9) rotate(-206.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(226.1 297.6) rotate(-223.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(253.5 285.7) rotate(-240.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(276.2 266.3) rotate(-257.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(292.3 241.1) rotate(-274.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(294.9 234.5) rotate(138.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(280.7 260.8) rotate(155.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(259.4 281.7) rotate(172.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(232.9 295.5) rotate(189.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(203.5 300.9) rotate(206.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(173.9 297.6) rotate(223.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(146.5 285.7) rotate(240.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(123.8 266.3) rotate(257.0)"/><path d="M0-13C5-6 5 6 0 13C-5 6-5-6 0-13Z" transform="translate(107.7 241.1) rotate(274.0)"/>';
 
@@ -46,9 +48,9 @@ export function Promise() {
         </div>
 
         <div className="seal__copy">
-          <h2 className="display">One house, one name.</h2>
-          <p className="lede">Every Aeroplane pack comes from the same house: Amir Chand Jagdish Kumar (Exports) Limited.</p>
-          <p>Turn any pack over and you will find its FSSAI licence, 10012011000454, printed on the back.</p>
+          <h2 className="display">{home.house.heading}</h2>
+          <p className="lede">{home.house.lede}</p>
+          <p>{home.house.text}</p>
           <a className="btn btn--yellow" href="/#range">Shop the range</a>
         </div>
       </div>
@@ -61,7 +63,7 @@ export function Faq() {
     <section className="faq light" id="faq">
       <div className="wrap faq__grid">
         <div className="faq__head">
-          <h2 className="display">Before you cook.</h2>
+          <h2 className="display">{home.faqHeading}</h2>
           <p className="lede">The questions we are asked most, answered plainly.</p>
           <p><a className="btn" href="/#range">Shop the range</a></p>
         </div>
@@ -69,7 +71,7 @@ export function Faq() {
           {questions.map(([question, answer], i) => (
             <details key={question} name="faq" open={i === 0}>
               <summary>{question}</summary>
-              <p>{answer}</p>
+              <p><Rich text={answer} /></p>
             </details>
           ))}
         </div>
@@ -102,6 +104,7 @@ export function Footer() {
               <a href="/#kitchen">Recipes</a>
               <a href="/#table">The Indian table</a>
               <a href="/#faq">Cooking basmati</a>
+              <a href="/blog">Blog</a>
             </div>
             <div>
               <h2 className="label">Company</h2>

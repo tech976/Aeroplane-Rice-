@@ -9,6 +9,7 @@ import { pages } from './company';
 //   /shop/basmati           /collections/basmati            (a collection per category)
 //   /company/leadership     /pages/company-leadership       (a page per company or investor page)
 //   /privacy-policy         /policies/privacy-policy        (Shopify's own policy addresses)
+//   /blog/<post>            /blogs/news/<post>              (Shopify's own blog, "News")
 //
 // scripts/shopify-setup.mjs creates those collections, pages, policies and redirects in the store.
 
@@ -19,6 +20,9 @@ export const storePolicies = {
   '/cancellation-policy': { handle: 'refund-policy', type: 'REFUND_POLICY' },
   '/terms-and-conditions': { handle: 'terms-of-service', type: 'TERMS_OF_SERVICE' },
 } as const;
+
+/** The store's blog: the posts are its articles, at /blogs/news/<post>. */
+export const STORE_BLOG = 'news';
 
 /** The Shopify page handle for a company or investor page: /company/leadership is company-leadership. */
 export const pageHandle = (path: string) => path.slice(1).replaceAll('/', '-');
@@ -34,6 +38,9 @@ export function toStore(path: string) {
   if (shop) return `/collections/${shop[1]}`;
   if (clean in storePolicies) return `/policies/${storePolicies[clean as keyof typeof storePolicies].handle}`;
   if (pages.some((p) => p.path === clean)) return `/pages/${pageHandle(clean)}`;
+  if (clean === '/blog') return `/blogs/${STORE_BLOG}`;
+  const post = clean.match(/^\/blog\/([^/]+)$/);
+  if (post) return `/blogs/${STORE_BLOG}/${post[1]}`;
   return path;
 }
 
@@ -48,6 +55,9 @@ export function fromStore(path: string) {
   if (product) return product[1];
   const policy = clean.match(/^\/policies\/([^/]+)$/);
   if (policy) return policyByHandle.get(policy[1]) ?? clean;
+  if (clean === `/blogs/${STORE_BLOG}`) return '/blog';
+  const article = clean.match(new RegExp(`^/blogs/${STORE_BLOG}/([^/]+)$`));
+  if (article) return `/blog/${article[1]}`;
   const page = clean.match(/^\/pages\/([^/]+)$/);
   if (page) return pageByHandle.get(page[1]) ?? clean;
   return clean;

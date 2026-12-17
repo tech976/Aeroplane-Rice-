@@ -116,5 +116,18 @@ export const brandPages: Partial<Record<Shop, string>> = {
   zepto: 'https://www.zepto.com/brand/aeroplane',
 };
 
+/** A search for the brand on each marketplace, for where it has no brand page. */
+export const searches: Record<Shop, (q: string) => string> = {
+  amazon: (q) => `https://www.amazon.in/s?k=${q}`,
+  flipkart: (q) => `https://www.flipkart.com/search?q=${q}`,
+  bigbasket: (q) => `https://www.bigbasket.com/ps/?q=${q}`,
+  instamart: (q) => `https://www.swiggy.com/instamart/search?query=${q}`,
+  blinkit: (q) => `https://blinkit.com/s/?q=${q}`,
+  zepto: (q) => `https://www.zepto.com/search?query=${q}`,
+};
+
+/** Where to send someone for the whole range on a marketplace: its brand page, or a brand search. */
+export const rangeLink = (shop: Shop, query = 'Aeroplane basmati rice') => brandPages[shop] ?? searches[shop](encodeURIComponent(query));
+
 export const listingFor = (productId: string | undefined, shop: Shop) =>
   (productId ? listings[productId]?.[shop] : undefined) ?? null;

@@ -8,6 +8,7 @@ import { shopCategories } from '../catalog';
 const links = [
   ['/#heritage', 'Heritage'],
   ['/#kitchen', 'Recipes'],
+  ['/blog', 'Blog'],
   ['/#story', 'Our story'],
 ];
 

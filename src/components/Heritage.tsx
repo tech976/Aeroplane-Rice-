@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { m, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { asset } from '../host';
 import { Journey } from './Journey';
+import { home } from '../seo-content';
 
 type Piece = { word: string } | { photo: string; alt: string };
 
@@ -43,7 +44,7 @@ export function Heritage() {
     <section className="heritage light" id="heritage">
       <div className="wrap">
         <div className="heritage__top">
-          <h2 className="label">Our heritage</h2>
+          <p className="label">Our heritage</p>
           <span aria-hidden="true" />
           <p className="label">Amir Chand Jagdish Kumar (Exports) Limited</p>
         </div>
@@ -53,8 +54,13 @@ export function Heritage() {
         </p>
 
         <div className="heritage__foot">
-          <div>
-            <p>We still buy paddy the way we always have, from growers in the basmati belt at the foot of the Himalayas, and we still let it rest through the seasons before it is milled.</p>
+          <div className="heritage__copy">
+            {[home.online, home.quality].map((part) => (
+              <section key={part.heading}>
+                <h2 className="heritage__h">{part.heading}</h2>
+                {part.paragraphs.map((text) => <p key={text}>{text}</p>)}
+              </section>
+            ))}
             <a className="btn" href="#range">Shop the range</a>
           </div>
           <dl className="heritage__figures">

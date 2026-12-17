@@ -3,6 +3,8 @@ import { anyInStock, categories, firstInStock, lowestPrice, perKilo, price, prod
 import { useCart } from './Cart';
 import { categoryByName, categoryPath } from '../catalog';
 import { Img, Notch } from './ui';
+import { Rich } from './Rich';
+import { home } from '../seo-content';
 
 // the brand's own six reasons, from its pack inserts
 const reasons = [
@@ -111,8 +113,15 @@ export function Range({ page }: { page?: string } = {}) {
           <div>
             {page
               ? <h1 className="display">{landing?.h1 ?? landing?.heading ?? 'Shop the range.'}</h1>
-              : <h2 className="display">Shop the range.</h2>}
-            <p className="lede">{landing?.intro ?? "Every Aeroplane pack, at today's shop prices. Choose a size and add it to your cart."}</p>
+              : <h2 className="display">{home.shop.heading}</h2>}
+            <p className="lede">{page ? landing?.intro ?? "Every Aeroplane pack, at today's shop prices. Choose a size and add it to your cart." : home.shop.intro}</p>
+            {!page && (
+              <div className="range__guide">
+                <p>{home.shop.guideIntro}</p>
+                <ul className="page__list">{home.shop.guide.map((line) => <li key={line}><Rich text={line} /></li>)}</ul>
+                <p><Rich text={home.shop.staples} /></p>
+              </div>
+            )}
           </div>
           <figure className="range__scene frame">
             <Img key={scene.photo} name={scene.photo} alt={scene.alt} sizes="(min-width: 900px) 34vw, 100vw" />
