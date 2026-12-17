@@ -466,8 +466,10 @@ a.filters__pill { text-decoration: none; }
 .sizes input:checked + span { background: var(--indigo); border-color: var(--indigo); color: var(--rice); }
 .sizes input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 3px; }
 .product__one { margin-top: .9rem; padding-block: .5rem; font: 600 .8125rem/1.2 var(--body); opacity: .75; }
+/* the button sits at the foot of the card, so a row of cards lines its buttons up however many lines
+   the name and the pack sizes take; the space above it is kept by the sizes' own margin */
 .product__add { margin-top: auto; }
-.sizes + .product__add, .product__one + .product__add { margin-top: 1rem; }
+.product > .sizes, .product > .product__one { margin-bottom: 1rem; }
 .product .btn[disabled], .btn[disabled] { opacity: .45; cursor: not-allowed; background-size: 0 100%; color: var(--rice); }
 .products__more { margin-top: clamp(2.5rem, 5vw, 4rem); text-align: center; }
 .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--indigo); border-radius: 999px; color: var(--indigo); }
