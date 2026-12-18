@@ -2,18 +2,17 @@
 // Beside a product, each link goes straight to that product's own listing, and a marketplace
 // without one is left out. Elsewhere the links open the Aeroplane brand page, or a brand search
 // where a marketplace has no brand page (see marketplace-links.ts).
-import { brandPages, listingFor, searches, type Shop } from '../marketplace-links';
+import { brandPages, listingFor, type Shop } from '../marketplace-links';
 import { asset } from '../host';
-import { Rich } from './Rich';
 
 const marketplaces: { name: string; logo: Shop; search: (q: string) => string }[] = [
-  { name: 'Amazon', logo: 'amazon', search: searches.amazon },
-  { name: 'Flipkart', logo: 'flipkart', search: searches.flipkart },
-  { name: 'BigBasket', logo: 'bigbasket', search: searches.bigbasket },
+  { name: 'Amazon', logo: 'amazon', search: (q) => `https://www.amazon.in/s?k=${q}` },
+  { name: 'Flipkart', logo: 'flipkart', search: (q) => `https://www.flipkart.com/search?q=${q}` },
+  { name: 'BigBasket', logo: 'bigbasket', search: (q) => `https://www.bigbasket.com/ps/?q=${q}` },
   // no Instamart logo file to hand yet, so the tile shows Swiggy's logo with the name beneath it
-  { name: 'Swiggy Instamart', logo: 'instamart', search: searches.instamart },
-  { name: 'Blinkit', logo: 'blinkit', search: searches.blinkit },
-  { name: 'Zepto', logo: 'zepto', search: searches.zepto },
+  { name: 'Swiggy Instamart', logo: 'instamart', search: (q) => `https://www.swiggy.com/instamart/search?query=${q}` },
+  { name: 'Blinkit', logo: 'blinkit', search: (q) => `https://blinkit.com/s/?q=${q}` },
+  { name: 'Zepto', logo: 'zepto', search: (q) => `https://www.zepto.com/search?query=${q}` },
 ];
 
 const Out = () => (
@@ -26,7 +25,7 @@ const Out = () => (
  * Links to the marketplaces. The full section sits on the home and shop pages; `compact` is the row
  * beside a product's buy buttons, and `hero` the light row over the opening film.
  */
-export function Marketplaces({ query, productId, compact = false, hero = false, heading, text }: { query: string; productId?: string; compact?: boolean; hero?: boolean; heading?: string; text?: string }) {
+export function Marketplaces({ query, productId, compact = false, hero = false }: { query: string; productId?: string; compact?: boolean; hero?: boolean }) {
   const q = encodeURIComponent(query);
   const shown = productId ? marketplaces.filter((shop) => listingFor(productId, shop.logo)) : marketplaces;
   if (!shown.length) return null;
@@ -62,14 +61,7 @@ export function Marketplaces({ query, productId, compact = false, hero = false, 
   return (
     <section className="markets light" aria-labelledby="markets-title">
       <div className="wrap">
-        {heading
-          ? (
-            <div className="markets__head">
-              <h2 className="markets__title" id="markets-title">{heading}</h2>
-              {text && <p><Rich text={text} /></p>}
-            </div>
-          )
-          : <h2 className="label" id="markets-title">Also on the apps you already use</h2>}
+        <h2 className="label" id="markets-title">Also on the apps you already use</h2>
         <ul>{links}</ul>
       </div>
     </section>

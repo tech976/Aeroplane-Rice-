@@ -9,12 +9,12 @@
 //
 // The data comes from .seo-build/seo-data.js, compiled from the same files the site reads.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const out = process.argv[2] ?? 'dist-shopify/snippets/aeroplane-seo.liquid';
 const data = await import(pathToFileURL('.seo-build/seo-data.js').href);
-const { site, products, details, shopCategories, categoryByName, fullName, productSeo, allPages, crumbsFor, toStore, questions, brandPages, plain, richHtml, blocksHtml, faqHtml, faqSchema, home, categoryGuides } = data;
+const { site, products, details, shopCategories, categoryByName, fullName, productSeo, allPages, crumbsFor, toStore, questions, brandPages } = data;
 
 const STORE = 'https://aeroplanerice.com';
 const abs = (path) => STORE + toStore(path);
@@ -74,7 +74,10 @@ const add = (path, title, description, schema, imageAlt) => {
   entries.push({ keys, title, description, schema, imageAlt });
 };
 
-add('/', site.title, site.description, graph([organisation, website, json(faqSchema(questions, `${STORE}/#faq`))]), 'Aeroplane basmati rice and kitchen staples from the house of Aeroplane');
+add('/', site.title, site.description, graph([organisation, website, json({
+  '@type': 'FAQPage', '@id': `${STORE}/#faq`,
+  mainEntity: questions.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+})]), 'Aeroplane basmati rice and kitchen staples from the house of Aeroplane');
 
 add('/shop', 'Shop Basmati Rice, Atta & Kitchen Staples Online | Aeroplane',
   `Every Aeroplane pack in one place: ${products.length} products across basmati, regional rice, speciality rice, gift baskets and kitchen staples.`,
@@ -82,11 +85,7 @@ add('/shop', 'Shop Basmati Rice, Atta & Kitchen Staples Online | Aeroplane',
 
 for (const c of shopCategories) {
   const path = `/shop/${c.slug}`;
-  const guide = categoryGuides[c.slug];
-  add(path, c.seoTitle, c.seoDescription, graph([
-    organisation, collection(path, c.name, products.filter((p) => p.category === c.name)), ...breadcrumbs(path),
-    ...(guide ? [json(faqSchema(guide.questions, `${abs(path)}#faq`))] : []),
-  ]));
+  add(path, c.seoTitle, c.seoDescription, graph([organisation, collection(path, c.name, products.filter((p) => p.category === c.name)), ...breadcrumbs(path)]));
 }
 
 const shippingData = json({
@@ -207,35 +206,4 @@ ${whenTags((e) => e.schema)}
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, snippet);
-
-// ---------- the words for crawlers ----------
-// templates/index.liquid and templates/collection.liquid print these for crawlers and visitors
-// without JavaScript; the app replaces them as soon as it starts. Links carry the store's addresses.
-
-const storeLink = (path) => toStore(path);
-const productLine = (id) => {
-  const p = products.find((item) => item.id === id);
-  return p ? `<a href="${toStore(`/products/${p.id}`)}">${fullName(p)}</a>` : '';
-};
-const liquidSafe = (html) => {
-  if (/\{\{|\{%/.test(html)) throw new Error('Liquid markers in the crawler copy');
-  return html;
-};
-const section = (heading, paragraphs) => `<h2>${heading}</h2>${paragraphs.map((t) => `<p>${richHtml(t, storeLink)}</p>`).join('')}`;
-const steps = ['Harvest', 'Threshing', 'Resting', 'Milling', 'Packing'];
-const homeCopy = [
-  section(home.online.heading, home.online.paragraphs),
-  section(home.quality.heading, home.quality.paragraphs),
-  `<h2>${home.journey.heading}</h2><ol>${home.journey.steps.map((t, i) => `<li><strong>${steps[i]}.</strong> ${richHtml(t)}</li>`).join('')}</ol>`,
-  `${section(home.shop.heading, [home.shop.intro, home.shop.guideIntro])}<ul>${home.shop.guide.map((t) => `<li>${richHtml(t, storeLink)}</li>`).join('')}</ul><p>${richHtml(home.shop.staples, storeLink)}</p>`,
-  section(home.apps.heading, [home.apps.text]),
-  section(home.table.heading, [home.table.intro]),
-  section(home.house.heading, [home.house.lede, home.house.text]),
-  faqHtml(home.faqHeading, questions, storeLink),
-].join('\n');
-writeFileSync(join(dirname(out), 'aeroplane-home-copy.liquid'), `{%- comment -%} Written by scripts/shopify-seo.mjs from src/seo-content.ts: edit it there. {%- endcomment -%}\n${liquidSafe(homeCopy)}\n`);
-
-const collectionCopy = Object.entries(categoryGuides).map(([slug, guide]) =>
-  `{%- when ${lit(slug)} -%}\n${liquidSafe(`${blocksHtml(guide.blocks, { href: storeLink, product: productLine })}\n${faqHtml(guide.faqHeading, guide.questions, storeLink)}`)}`).join('\n');
-writeFileSync(join(dirname(out), 'aeroplane-collection-copy.liquid'), `{%- comment -%} Written by scripts/shopify-seo.mjs from src/seo-content.ts: edit it there. The guide under a collection, by its handle. {%- endcomment -%}\n{%- case handle -%}\n${collectionCopy}\n{%- endcase -%}\n`);
 console.log(`shopify-seo: wrote ${out} (${entries.length} pages, ${(snippet.length / 1024).toFixed(0)} KB)`);

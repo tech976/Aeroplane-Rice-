@@ -14,8 +14,6 @@ npm run build    # type-check and build to dist/
 
 - `src/components/` – one file per page section, plus `Cart.tsx` (cart state and drawer) and `ui.tsx` (shared image, icon and illustration helpers).
 - `src/products.ts` – products, pack sizes and prices.
-- `src/blog.ts` – the blog posts (`/blog`, `/blog/<slug>`), as plain data; `src/article.ts` describes the blocks and the `**bold**` / `[link](/path)` markup they use.
-- `src/seo-content.ts` – the SEO team's copy for the home page and the basmati collection, with their FAQs. The pages, the crawler HTML (`scripts/seo.mjs`) and the Shopify theme's crawler copy and FAQ data (`scripts/shopify-seo.mjs`) all read it from here.
 - `src/styles.css` – all styling; brand colours are tokens at the top.
 - `public/assets/` – logo files, fonts, photographs and illustrations.
 

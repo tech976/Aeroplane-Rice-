@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { AnimatePresence, m, useScroll, useTransform } from 'motion/react';
 import { QuickAdd } from './Cart';
 import { Img, Notch, type IconName } from './ui';
-import { home } from '../seo-content';
 
 const ease = [0.2, 0.7, 0.1, 1] as const;
 
@@ -24,8 +23,8 @@ export function Table() {
     <section className="table light" id="table">
       <div className="wrap">
         <div className="head">
-          <h2 className="display">{home.table.heading}</h2>
-          <p className="lede">{home.table.intro}</p>
+          <h2 className="display">The Indian table.</h2>
+          <p className="lede">Rice is not a side dish here. It is the plate everything else is built on, and every region builds differently.</p>
         </div>
 
         <div className="table__grid">

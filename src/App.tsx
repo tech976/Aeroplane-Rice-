@@ -23,13 +23,10 @@ const CompanyPage = lazy(() => import('./components/CompanyPage').then((m) => ({
 const NotFound = lazy(() => import('./components/CompanyPage').then((m) => ({ default: m.NotFound })));
 const InvestorsPage = lazy(() => import('./components/InvestorsPage').then((m) => ({ default: m.InvestorsPage })));
 const ShopPage = lazy(() => import('./components/ShopPage').then((m) => ({ default: m.ShopPage })));
-const BlogIndex = lazy(() => import('./components/BlogPage').then((m) => ({ default: m.BlogIndex })));
-const BlogPost = lazy(() => import('./components/BlogPage').then((m) => ({ default: m.BlogPost })));
 import { findPage } from './company';
 import { categoryBySlug } from './catalog';
 import { onShopify } from './host';
 import { WhatsApp } from './components/WhatsApp';
-import { home } from './seo-content';
 
 function Home() {
   return (
@@ -40,7 +37,7 @@ function Home() {
       <Pour />
       <Films />
       <Range />
-      <Marketplaces query="Aeroplane basmati rice" heading={home.apps.heading} text={home.apps.text} />
+      <Marketplaces query="Aeroplane basmati rice" />
       <Fields />
       <Table />
       <Band art="kitchen" tone="rice" />
@@ -66,10 +63,7 @@ export function App() {
   const shop = clean === '/shop' || Boolean(category) || (onShopify && (clean === '/collections' || clean.startsWith('/collections/')));
   // inside the theme Shopify's own /cart address is the home page with the cart open
   const home = clean === '/' || (onShopify && clean === '/cart');
-  // the blog, and one page per post at /blog/<slug>
-  const blog = clean === '/blog';
-  const postSlug = clean.match(/^\/blog\/([^/]+)$/)?.[1];
-  const missing = !productId && !company && !shop && !home && !blog && !postSlug;
+  const missing = !productId && !company && !shop && !home;
   const inner = !home;
 
   // a link such as /#range opened directly: the section does not exist until the page has rendered
@@ -85,8 +79,6 @@ export function App() {
           <Suspense fallback={<main id="main" className="page-loading" />}>
           {productId ? <ProductPage key={productId} id={productId} />
             : shop ? <ShopPage key={category ?? 'All'} category={category} />
-            : postSlug ? <BlogPost key={postSlug} slug={postSlug} />
-            : blog ? <BlogIndex />
             : missing ? <NotFound path={clean} />
             : company?.path === '/investors' ? <InvestorsPage />
             : company ? <CompanyPage key={company.path} path={company.path} />

@@ -19,7 +19,7 @@ import { pathToFileURL } from 'node:url';
 const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) ?? 'dist-shopify';
 const withStorePages = process.argv.includes('--with-store-pages');
 const data = await import(pathToFileURL('.seo-build/seo-data.js').href);
-const { site, products, shopCategories, fullName, allPages, policyPages, docGroups, toStore, questions, brandPages, plain } = data;
+const { site, products, shopCategories, fullName, allPages, policyPages, docGroups, toStore, questions, brandPages } = data;
 
 const STORE = 'https://aeroplanerice.com';
 const abs = (path) => STORE + toStore(path);
@@ -111,7 +111,7 @@ ${[...offer, ...reports, ...ratings].map((d) => `- [${d.title}](${docUrl(d)})`).
 
 ## Frequently asked questions
 
-${questions.map(([q, a]) => `- ${q} ${plain(a)}`).join('\n')}
+${questions.map(([q, a]) => `- ${q} ${a}`).join('\n')}
 
 ## Policies
 
